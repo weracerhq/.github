@@ -1,0 +1,82 @@
+name: Release
+description: Plan and track one release from first PR to store upload.
+title: "Release vX.Y.Z"
+labels: ["release"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste secret values here (keys, passwords, tokens). Write only where they are set.
+  - type: input
+    id: version
+    attributes:
+      label: Release version
+      placeholder: "1.4.0"
+    validations:
+      required: true
+  - type: input
+    id: target-date
+    attributes:
+      label: Target date
+      placeholder: "YYYY-MM-DD"
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Release owner
+      description: One named person. Records the Before-launch result and owns the single release build and upload.
+      placeholder: "@…"
+    validations:
+      required: true
+  - type: input
+    id: testflight
+    attributes:
+      label: TestFlight group and tester count
+      placeholder: "Internal, 5 testers"
+    validations:
+      required: true
+  - type: textarea
+    id: items
+    attributes:
+      label: PRs and issues in this release
+      placeholder: |
+        - [ ] weracerhq/<repo>#…
+    validations:
+      required: true
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done (check per PR, list the PR numbers in a comment)
+      options:
+        - label: CI green
+        - label: Tests added or updated
+        - label: Contract backward compatible
+        - label: Migrations reversible
+        - label: Fresh backup taken; reviewed infra PR (tag, digest, schema); verified in production
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight inputs (record where each is set, never the value)
+      options:
+        - label: App Store Connect key id, issuer and key file location set where fastlane runs
+        - label: Signing in place
+        - label: Review account ready
+        - label: Production Terms and Privacy published
+        - label: Sign-ins valid
+  - type: textarea
+    id: rule-quotes
+    attributes:
+      label: Hard-rule steps and the owner's explicit OK
+      description: Any step that touches a repo hard rule (for example, no fastlane beta by agents) must quote the owner's explicit OK here, with the step it covers.
+      placeholder: |
+        - Step: …
+          > "…" (@owner, link to the comment)
+  - type: textarea
+    id: interface-approved
+    attributes:
+      label: Interface-approved
+      description: Only Raul adds this. Quote the approval on the item accepted.
+      placeholder: |
+        - Item: #…
+          > "…" (Raul, link)
