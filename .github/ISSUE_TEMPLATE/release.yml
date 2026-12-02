@@ -53,7 +53,7 @@ body:
         - label: Tests added or updated
         - label: Contract backward compatible
         - label: Migrations reversible
-        - label: Staging deployed and checked
+        - label: Fresh backup taken; reviewed infra PR (tag, digest, schema); verified in production
   - type: checkboxes
     id: preflight
     attributes:
