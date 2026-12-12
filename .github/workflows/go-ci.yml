@@ -56,7 +56,7 @@ jobs:
     # the lint and govulncheck steps build at most 2 packages at once (-p=2), one backend worker
     # per compile (-c=1), and Go's heap stays well below the limit. That is slower, hence the 25 min timeout.
     env:
-      GOMEMLIMIT: 1500MiB
+      GOMEMLIMIT: 2500MiB
       GOGC: "50"
       GOFLAGS: -p=2 -gcflags=all=-c=1
     steps:
