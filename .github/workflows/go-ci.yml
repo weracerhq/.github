@@ -9,6 +9,7 @@
 # pass a JSON value for `runs-on`, e.g. a label list:
 #       with:
 #         runner: '["self-hosted","weracer"]'
+# `lint-runner` (optional) overrides the runner for the lint + govulncheck job only; empty means `runner`.
 # Use a custom runner only from private repos, never from public ones.
 name: go-ci
 
@@ -39,6 +40,10 @@ on:
         description: JSON value for runs-on (a label string or a list of labels).
         type: string
         default: '"ubuntu-latest"'
+      lint-runner:
+        description: JSON value for runs-on of the lint + govulncheck job only. Empty (default) uses `runner`.
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -50,7 +55,7 @@ concurrency:
 jobs:
   lint:
     name: lint + govulncheck
-    runs-on: ${{ fromJSON(inputs.runner) }}
+    runs-on: ${{ fromJSON(inputs.lint-runner || inputs.runner) }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
