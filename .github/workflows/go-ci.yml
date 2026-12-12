@@ -52,6 +52,14 @@ jobs:
     name: lint + govulncheck
     runs-on: ${{ fromJSON(inputs.runner) }}
     timeout-minutes: 15
+    # Generated packages (internal/httpapi) make one `compile` process 1.5-2 GB, so on a 4 GB runner container
+    # the lint and govulncheck steps build at most 2 packages at once (-p=2), 2 threads each, one backend worker
+    # per compile (-c=1), and Go's heap stays well below the limit.
+    env:
+      GOMAXPROCS: "2"
+      GOMEMLIMIT: 1500MiB
+      GOGC: "50"
+      GOFLAGS: -p=2 -gcflags=all=-c=1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,14 +69,8 @@ jobs:
         with:
           go-version-file: ${{ inputs.go-version-file }}
 
-      # Generated packages (internal/httpapi) make one `compile` process big enough to be OOM-killed on a
-      # 4 GB runner container. Keep Go's heap below the limit and compile with one backend worker.
       - name: golangci-lint
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
-        env:
-          GOMEMLIMIT: 2500MiB
-          GOGC: "50"
-          GOFLAGS: -gcflags=all=-c=1
         with:
           version: ${{ inputs.golangci-lint-version }}
 
