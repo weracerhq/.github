@@ -51,10 +51,10 @@ jobs:
   lint:
     name: lint + govulncheck
     runs-on: ${{ fromJSON(inputs.runner) }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     # Generated packages (internal/httpapi) make one `compile` process 1.5-2 GB, so on a 4 GB runner container
     # the lint and govulncheck steps build at most 2 packages at once (-p=2), 2 threads each, one backend worker
-    # per compile (-c=1), and Go's heap stays well below the limit.
+    # per compile (-c=1), and Go's heap stays well below the limit. That is slower, hence the 25 min timeout.
     env:
       GOMAXPROCS: "2"
       GOMEMLIMIT: 1500MiB
