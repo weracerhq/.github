@@ -54,7 +54,7 @@ jobs:
     timeout-minutes: 25
     # Generated packages (internal/httpapi) make one `compile` process 1.5-2 GB, so on a 4 GB runner container
     # the lint and govulncheck steps build at most 2 packages at once (-p=2), one backend worker
-    # per compile (-c=1), and Go's heap stays well below the limit. That is slower, hence the 25 min timeout.
+    # per compile (-c=1), and Go's heap stays well below the limit. Measured 13-15 min on 4 GB / 3 CPU and 6 GB / 4 CPU runners, so the timeout is 25 min.
     env:
       GOMEMLIMIT: 2500MiB
       GOGC: "50"
