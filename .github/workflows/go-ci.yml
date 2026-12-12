@@ -111,12 +111,12 @@ jobs:
       # The service DB is throwaway: skip fsync and WAL flushes so parallel test packages do not queue on disk writes.
       - name: Tune test database for speed
         run: |
-          psql "$DATABASE_URL" \
+          psql -v ON_ERROR_STOP=1 "$DATABASE_URL" \
             -c 'ALTER SYSTEM SET fsync = off' \
             -c 'ALTER SYSTEM SET synchronous_commit = off' \
             -c 'ALTER SYSTEM SET full_page_writes = off' \
-            -c 'ALTER SYSTEM SET max_wal_size = ''4GB''' \
-            -c 'ALTER SYSTEM SET checkpoint_timeout = ''30min''' \
+            -c "ALTER SYSTEM SET max_wal_size = '4GB'" \
+            -c "ALTER SYSTEM SET checkpoint_timeout = '30min'" \
             -c 'SELECT pg_reload_conf()'
 
       - name: Enable PostGIS
