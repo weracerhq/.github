@@ -37,7 +37,7 @@ on:
         type: string
         default: -race -count=1 -timeout 25m
       go-build-cache:
-        description: Also cache Go's build cache (GOCACHE) for the test job only. Runs on refs/heads/main (for example a schedule or workflow_dispatch run) save a per-commit entry; every other run only restores the latest one. Opt-in; entries count toward the caller repo's 10 GB cache quota.
+        description: Also cache Go's build cache (GOCACHE) for the test job only. Runs on the default branch (for example a schedule or workflow_dispatch run) save a per-commit entry; every other run only restores the latest one. Opt-in; entries count toward the caller repo's 10 GB cache quota.
         type: boolean
         default: false
       lint:
@@ -160,8 +160,8 @@ jobs:
           # shellcheck disable=SC2086
           go test ${TEST_ARGS} ./...
 
-      - name: Save Go build cache (main only)
-        if: inputs.go-build-cache && github.ref == 'refs/heads/main'
+      - name: Save Go build cache (default branch only)
+        if: inputs.go-build-cache && github.ref == format('refs/heads/{0}', github.event.repository.default_branch || 'main')
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/go-build
