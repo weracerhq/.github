@@ -37,7 +37,7 @@ on:
         type: string
         default: -race -count=1 -timeout 25m
       go-build-cache:
-        description: Also cache Go's build cache (GOCACHE) per commit, restoring the latest earlier one. Opt-in; entries count toward the caller repo's 10 GB cache quota.
+        description: Also cache Go's build cache (GOCACHE) for the test job only, per commit, restoring the latest earlier one. Opt-in; entries count toward the caller repo's 10 GB cache quota.
         type: boolean
         default: false
       runner:
@@ -76,16 +76,6 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: ${{ inputs.go-version-file }}
-
-      - name: Go build cache
-        if: inputs.go-build-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/go-build
-          key: gocache-lint-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ github.sha }}
-          restore-keys: |
-            gocache-lint-${{ runner.os }}-${{ hashFiles('go.sum') }}-
-            gocache-lint-${{ runner.os }}-
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
