@@ -48,6 +48,10 @@ on:
         description: JSON value for runs-on of the lint + govulncheck job only. Empty (default) uses `runner`.
         type: string
         default: ''
+      test-timeout-minutes:
+        description: Timeout in minutes for the test job.
+        type: number
+        default: 30
 
 permissions:
   contents: read
@@ -90,7 +94,7 @@ jobs:
   test:
     name: test
     runs-on: ${{ fromJSON(inputs.runner) }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.test-timeout-minutes }}
     services:
       postgres:
         image: ${{ inputs.postgres-image }}
