@@ -37,9 +37,13 @@ on:
         type: string
         default: -race -count=1 -timeout 25m
       go-build-cache:
-        description: Also cache Go's build cache (GOCACHE) for the test job only, per commit, restoring the latest earlier one. Opt-in; entries count toward the caller repo's 10 GB cache quota.
+        description: Also cache Go's build cache (GOCACHE) for the test job only. Runs on the default branch (for example a schedule or workflow_dispatch run) save a per-commit entry; every other run only restores the latest one. Opt-in; entries count toward the caller repo's 10 GB cache quota.
         type: boolean
         default: false
+      lint:
+        description: Run the lint + govulncheck job. Set false for runs that only seed the build cache.
+        type: boolean
+        default: true
       runner:
         description: JSON value for runs-on (a label string or a list of labels).
         type: string
@@ -63,6 +67,7 @@ concurrency:
 jobs:
   lint:
     name: lint + govulncheck
+    if: inputs.lint
     runs-on: ${{ fromJSON(inputs.lint-runner || inputs.runner) }}
     timeout-minutes: 25
     # Generated packages (internal/httpapi) make one `compile` process 1.5-2 GB, so on a 4 GB runner container
@@ -122,9 +127,10 @@ jobs:
         with:
           go-version-file: ${{ inputs.go-version-file }}
 
+      # Restore only. PR refs cannot read each other's caches but can read main's, so main seeds (save step at the end of the job).
       - name: Go build cache
         if: inputs.go-build-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/go-build
           key: gocache-test-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ github.sha }}
@@ -153,3 +159,10 @@ jobs:
           # TEST_ARGS is intentionally unquoted so it splits into separate flags.
           # shellcheck disable=SC2086
           go test ${TEST_ARGS} ./...
+
+      - name: Save Go build cache (default branch only)
+        if: inputs.go-build-cache && github.ref == format('refs/heads/{0}', github.event.repository.default_branch || 'main')
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/go-build
+          key: gocache-test-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ github.sha }}
