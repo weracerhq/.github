@@ -51,9 +51,11 @@ concurrency:
 
 env:
   KUSTOMIZE_VERSION: 5.8.3
-  KUSTOMIZE_SHA256: cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61
+  KUSTOMIZE_SHA256_X64: cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61
+  KUSTOMIZE_SHA256_ARM64: 9867b76482cfc6d25b546abc1d2b5a32bd137505aba640649b4b378f64f6d68f
   KUBECONFORM_VERSION: 0.8.0
-  KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+  KUBECONFORM_SHA256_X64: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+  KUBECONFORM_SHA256_ARM64: 1f53fc8e81258197a35e8603054162a5af1de8c5af13746c71ab680d9534ed87
 
 jobs:
   validate:
@@ -91,12 +93,17 @@ jobs:
         if: steps.find.outputs.dirs != ''
         run: |
           mkdir -p "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP/bin"
-          k="kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz"
+          case "$RUNNER_ARCH" in
+            X64) a=amd64 ksha=$KUSTOMIZE_SHA256_X64 csha=$KUBECONFORM_SHA256_X64 ;;
+            ARM64) a=arm64 ksha=$KUSTOMIZE_SHA256_ARM64 csha=$KUBECONFORM_SHA256_ARM64 ;;
+            *) echo "::error::unsupported runner architecture: $RUNNER_ARCH"; exit 1 ;;
+          esac
+          k="kustomize_v${KUSTOMIZE_VERSION}_linux_${a}.tar.gz"
           curl -fsSLo "$k" "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}/${k}"
-          echo "${KUSTOMIZE_SHA256}  ${k}" | sha256sum --check --strict
-          c="kubeconform-linux-amd64.tar.gz"
+          echo "${ksha}  ${k}" | sha256sum --check --strict
+          c="kubeconform-linux-${a}.tar.gz"
           curl -fsSLo "$c" "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/${c}"
-          echo "${KUBECONFORM_SHA256}  ${c}" | sha256sum --check --strict
+          echo "${csha}  ${c}" | sha256sum --check --strict
           tar -xzf "$k" kustomize && tar -xzf "$c" kubeconform
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
