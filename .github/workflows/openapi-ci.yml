@@ -55,7 +55,8 @@ concurrency:
 
 env:
   OASDIFF_VERSION: 1.34.0
-  OASDIFF_SHA256: 7c88e09fd500b231af2819eb21f6fdfc7bcdfe2741d2c1937c59e7b72c8a575a
+  OASDIFF_SHA256_X64: 7c88e09fd500b231af2819eb21f6fdfc7bcdfe2741d2c1937c59e7b72c8a575a
+  OASDIFF_SHA256_ARM64: 76118aef6887042f5147db537ee6670d3003f185e6aa128f7a04171cecc8baef
 
 jobs:
   lint:
@@ -137,9 +138,14 @@ jobs:
       - name: Install oasdiff
         run: |
           cd "$RUNNER_TEMP"
-          f="oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          case "$RUNNER_ARCH" in
+            X64) a=amd64 sha=$OASDIFF_SHA256_X64 ;;
+            ARM64) a=arm64 sha=$OASDIFF_SHA256_ARM64 ;;
+            *) echo "::error::unsupported runner architecture: $RUNNER_ARCH"; exit 1 ;;
+          esac
+          f="oasdiff_${OASDIFF_VERSION}_linux_${a}.tar.gz"
           curl -fsSLo "$f" "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/${f}"
-          echo "${OASDIFF_SHA256}  ${f}" | sha256sum --check --strict
+          echo "${sha}  ${f}" | sha256sum --check --strict
           tar -xzf "$f" oasdiff
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
